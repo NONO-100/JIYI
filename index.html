@@ -1,0 +1,2733 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0F0D2E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="迹忆">
+<link rel="manifest" href="manifest.json">
+<title>迹忆 - 生活管理</title>
+<style>
+  /* ============ CSS Variables & Reset ============ */
+  :root {
+    --primary: #7C3AED;
+    --primary-light: #A78BFA;
+    --primary-dark: #5B21B6;
+    --primary-bg: rgba(124,58,237,0.08);
+    --secondary: #F59E0B;
+    --accent: #EC4899;
+    --bg: #F1F5F9;
+    --sidebar-bg: #0F0D2E;
+    --sidebar-hover: rgba(255,255,255,0.06);
+    --sidebar-active: rgba(124,58,237,0.25);
+    --card-bg: #FFFFFF;
+    --text: #1E293B;
+    --text-secondary: #64748B;
+    --text-light: #94A3B8;
+    --success: #10B981;
+    --danger: #EF4444;
+    --warning: #F59E0B;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.08);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --radius-xs: 6px;
+    --transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--text-light); border-radius: 10px; }
+
+  /* ============ Sidebar ============ */
+  .sidebar {
+    width: 220px;
+    background: var(--sidebar-bg);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+  }
+  .sidebar-header {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .sidebar-header h1 {
+    color: #fff;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .sidebar-header span {
+    color: var(--text-light);
+    font-size: 12px;
+    margin-top: 2px;
+    display: block;
+  }
+  .sidebar-nav {
+    flex: 1;
+    padding: 10px 8px;
+    overflow-y: auto;
+  }
+  .sidebar-nav::-webkit-scrollbar { width: 3px; }
+
+  .nav-section-title {
+    font-size: 10px;
+    color: rgba(255,255,255,0.25);
+    padding: 12px 14px 4px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    color: rgba(255,255,255,0.55);
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 13px;
+    border: none;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+  }
+  .nav-item:hover { background: var(--sidebar-hover); color: rgba(255,255,255,0.85); }
+  .nav-item.active {
+    background: var(--sidebar-active);
+    color: #fff;
+    font-weight: 600;
+  }
+  .nav-item .nav-icon { font-size: 16px; width: 22px; text-align: center; flex-shrink:0; }
+  .nav-item .nav-badge {
+    margin-left: auto;
+    background: rgba(255,255,255,0.1);
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-size: 10px;
+    color: rgba(255,255,255,0.6);
+  }
+  .sidebar-footer {
+    padding: 8px 12px 10px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    text-align: center;
+  }
+  .sidebar-footer .footer-btn {
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: var(--radius-xs);
+    border: 1px solid rgba(255,255,255,0.1);
+    background: transparent;
+    color: rgba(255,255,255,0.5);
+    font-size: 12px;
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: inherit;
+    margin-bottom: 6px;
+  }
+  .sidebar-footer .footer-btn:hover {
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.8);
+  }
+  .sidebar-footer .footer-text {
+    font-size: 10px;
+    color: rgba(255,255,255,0.2);
+  }
+
+  /* ============ Main Content ============ */
+  .main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .main-header {
+    padding: 20px 32px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .main-header h2 {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .main-header .date-display {
+    font-size: 14px;
+    color: var(--text-secondary);
+    font-weight: 400;
+  }
+  .main-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 32px 28px;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ============ Cards ============ */
+  .card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    transition: var(--transition);
+  }
+  .card:hover { box-shadow: var(--shadow-lg); }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .card-header h3 { font-size: 16px; font-weight: 600; }
+
+  /* ============ Buttons ============ */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: inherit;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  .btn-secondary { background: var(--primary-bg); color: var(--primary); }
+  .btn-secondary:hover { background: rgba(124,58,237,0.15); }
+  .btn-danger { background: rgba(239,68,68,0.1); color: var(--danger); }
+  .btn-danger:hover { background: rgba(239,68,68,0.18); }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+  .btn-icon {
+    width: 36px; height: 36px; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: var(--radius-sm);
+    background: var(--primary-bg);
+    color: var(--primary);
+    border: none;
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 18px;
+  }
+  .btn-icon:hover { background: rgba(124,58,237,0.2); }
+  .btn-icon-sm { width: 30px; height: 30px; font-size: 13px; }
+
+  /* ============ Badge/Tag ============ */
+  .tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .tag-purple { background: var(--primary-bg); color: var(--primary); }
+  .tag-green { background: rgba(16,185,129,0.1); color: var(--success); }
+  .tag-orange { background: rgba(245,158,11,0.1); color: var(--warning); }
+  .tag-red { background: rgba(239,68,68,0.1); color: var(--danger); }
+  .tag-blue { background: rgba(59,130,246,0.1); color: #3B82F6; }
+
+  /* ============ Modal ============ */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: var(--radius);
+    width: 90%;
+    max-width: 520px;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+    animation: modalIn 0.2s ease;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.96) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px 0;
+  }
+  .modal-header h3 { font-size: 18px; font-weight: 700; }
+  .modal-close {
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    border: none;
+    background: var(--bg);
+    cursor: pointer;
+    font-size: 18px;
+    color: var(--text-secondary);
+    transition: var(--transition);
+  }
+  .modal-close:hover { background: rgba(0,0,0,0.08); }
+  .modal-body { padding: 20px 24px; }
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 0 24px 20px;
+  }
+
+  /* ============ Form ============ */
+  .form-group { margin-bottom: 16px; }
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 5px;
+  }
+  .form-input, .form-textarea, .form-select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid #E2E8F0;
+    border-radius: var(--radius-xs);
+    font-size: 14px;
+    font-family: inherit;
+    transition: var(--transition);
+    background: #FAFAFA;
+    color: var(--text);
+  }
+  .form-input:focus, .form-textarea:focus, .form-select:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(124,58,237,0.12);
+  }
+  .form-textarea { resize: vertical; min-height: 100px; }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .form-hint {
+    font-size: 12px;
+    color: var(--text-light);
+    margin-top: 4px;
+  }
+
+  /* toggle switch */
+  .toggle-group {
+    display: flex;
+    background: var(--bg);
+    border-radius: var(--radius-xs);
+    padding: 3px;
+    gap: 2px;
+  }
+  .toggle-group button {
+    flex: 1;
+    padding: 8px 14px;
+    border: none;
+    background: transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: var(--transition);
+    font-family: inherit;
+  }
+  .toggle-group button.active {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+  .toggle-group button:hover:not(.active) { color: var(--text); }
+
+  /* ============ Icon Picker ============ */
+  .icon-picker-trigger {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border: 1.5px dashed #E2E8F0;
+    border-radius: var(--radius-xs);
+    cursor: pointer;
+    transition: var(--transition);
+    background: #FAFAFA;
+  }
+  .icon-picker-trigger:hover { border-color: var(--primary); background: var(--primary-bg); }
+  .icon-preview { font-size: 28px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+  .icon-preview img { width: 32px; height: 32px; object-fit: cover; border-radius: 6px; }
+
+  .icon-picker-panel {
+    display: none;
+    margin-top: 8px;
+    padding: 12px;
+    border: 1.5px solid #E2E8F0;
+    border-radius: var(--radius-sm);
+    background: #FAFAFA;
+  }
+  .icon-picker-panel.open { display: block; }
+
+  .icon-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .icon-grid button {
+    width: 100%;
+    aspect-ratio: 1;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    border: none;
+    background: transparent;
+    border-radius: var(--radius-xs);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .icon-grid button:hover { background: var(--primary-bg); }
+  .icon-grid button.selected { background: var(--primary); }
+  .icon-grid button img { width: 24px; height: 24px; object-fit: cover; border-radius: 4px; }
+
+  .icon-upload-area {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1.5px dashed #CBD5E1;
+    border-radius: var(--radius-xs);
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .icon-upload-area:hover { border-color: var(--primary); color: var(--primary); }
+  .icon-upload-area input { display: none; }
+
+  /* ============ Dashboard ============ */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .stat-card .stat-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .stat-card .stat-value {
+    font-size: 26px;
+    font-weight: 700;
+  }
+  .stat-card .stat-sub {
+    font-size: 12px;
+    color: var(--text-light);
+    margin-top: 4px;
+  }
+
+  .dash-quick-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .dash-section-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .dash-section-card .dsc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .dash-section-card .dsc-header h4 {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .today-habits-mini {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 8px;
+  }
+  .today-habit-mini {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 6px;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: var(--transition);
+    border: 2px solid transparent;
+  }
+  .today-habit-mini:hover { border-color: var(--primary-light); }
+  .today-habit-mini.done { border-color: var(--success); background: rgba(16,185,129,0.06); }
+  .today-habit-mini .hm-icon { font-size: 22px; }
+  .today-habit-mini .hm-icon img { width: 22px; height: 22px; object-fit: cover; border-radius: 4px; }
+  .today-habit-mini .hm-name { font-size: 10px; text-align: center; color: var(--text-secondary); }
+
+  .upcoming-dates-mini {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .upcoming-date-mini {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: var(--radius-xs);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .upcoming-date-mini:hover { background: var(--bg); }
+  .upcoming-date-mini .ud-icon { font-size: 16px; }
+  .upcoming-date-mini .ud-icon img { width: 16px; height: 16px; object-fit: cover; border-radius: 3px; }
+  .upcoming-date-mini .ud-info { flex: 1; font-size: 13px; }
+  .upcoming-date-mini .ud-info .ud-name { font-weight: 500; }
+  .upcoming-date-mini .ud-days { font-size: 14px; font-weight: 700; color: var(--primary); }
+
+  .recent-diaries-mini {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .rd-mini-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: var(--radius-xs);
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 13px;
+  }
+  .rd-mini-item:hover { background: var(--bg); }
+  .rd-mini-item .rd-date { color: var(--text-light); font-size: 11px; min-width: 32px; }
+  .rd-mini-item .rd-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+
+  /* ============ Habits Page ============ */
+  .habit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  .habit-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+    border: 2px solid transparent;
+  }
+  .habit-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+  .habit-card.done { border-color: var(--success); }
+  .habit-card .h-icon { font-size: 30px; margin-bottom: 6px; display: block; }
+  .habit-card .h-icon img { width: 30px; height: 30px; object-fit: cover; border-radius: 6px; }
+  .habit-card .h-name { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  .habit-card .h-streak { font-size: 11px; color: var(--text-light); }
+  .habit-card .h-check {
+    position: absolute; top: 6px; right: 6px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 2px solid #E2E8F0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; background: #fff; transition: var(--transition);
+  }
+  .habit-card.done .h-check { background: var(--success); border-color: var(--success); color: #fff; }
+  .habit-card .h-edit {
+    position: absolute; top: 6px; left: 6px;
+    width: 22px; height: 22px; border-radius: 50%; border: none;
+    background: var(--bg); cursor: pointer; font-size: 11px;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: var(--transition); color: var(--text-secondary);
+  }
+  .habit-card:hover .h-edit { opacity: 1; }
+
+  .habit-weekly {
+    margin-top: 12px; display: flex; gap: 3px; justify-content: center;
+  }
+  .habit-weekly .day {
+    width: 20px; height: 20px; border-radius: 5px;
+    background: var(--bg); font-size: 8px;
+    display: flex; align-items: center; justify-content: center; color: var(--text-light);
+  }
+  .habit-weekly .day.done { background: var(--success); color: #fff; }
+  .habit-weekly .day.today { border: 2px solid var(--primary); }
+
+  .habits-toolbar {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;
+  }
+
+  /* ============ Assets Page ============ */
+  .asset-summary-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .asset-summary-bar .as-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .asset-summary-bar .as-card .as-label {
+    font-size: 12px; color: var(--text-light); margin-bottom: 3px;
+  }
+  .asset-summary-bar .as-card .as-value {
+    font-size: 20px; font-weight: 700;
+  }
+
+  .asset-list { display: flex; flex-direction: column; gap: 8px; }
+  .asset-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--card-bg);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+  }
+  .asset-item:hover { box-shadow: var(--shadow-lg); }
+  .asset-item .a-icon { font-size: 26px; }
+  .asset-item .a-icon img { width: 26px; height: 26px; object-fit: cover; border-radius: 6px; }
+  .asset-item .a-info { flex: 1; min-width: 0; }
+  .asset-item .a-info .a-name { font-weight: 600; font-size: 14px; }
+  .asset-item .a-info .a-category { font-size: 11px; color: var(--text-light); }
+  .asset-item .a-value { text-align: right; }
+  .asset-item .a-value .a-price { font-size: 16px; font-weight: 700; color: var(--success); }
+  .asset-item .a-actions {
+    display: flex; gap: 4px; opacity: 0; transition: var(--transition);
+  }
+  .asset-item:hover .a-actions { opacity: 1; }
+
+  /* ============ Asset Amortization Page ============ */
+  .amort-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .amort-summary .am-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .amort-summary .am-card .am-label {
+    font-size: 12px; color: var(--text-light); margin-bottom: 4px;
+  }
+  .amort-summary .am-card .am-value {
+    font-size: 22px; font-weight: 700;
+  }
+  .amort-summary .am-card .am-sub {
+    font-size: 12px; color: var(--text-secondary); margin-top: 2px;
+  }
+
+  .amort-list { display: flex; flex-direction: column; gap: 8px; }
+  .amort-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--card-bg);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+  }
+  .amort-item:hover { box-shadow: var(--shadow-lg); }
+  .amort-item .am-icon { font-size: 24px; }
+  .amort-item .am-icon img { width: 24px; height: 24px; object-fit: cover; border-radius: 5px; }
+  .amort-item .am-info { flex: 1; min-width: 0; }
+  .amort-item .am-info .am-name { font-weight: 600; font-size: 14px; }
+  .amort-item .am-info .am-meta { font-size: 11px; color: var(--text-light); }
+  .amort-item .am-cost {
+    text-align: right;
+  }
+  .amort-item .am-cost .am-daily {
+    font-size: 17px; font-weight: 700; color: var(--accent);
+  }
+  .amort-item .am-cost .am-daily-label {
+    font-size: 11px; color: var(--text-light);
+  }
+
+  /* ============ Important Dates Page ============ */
+  .dates-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .date-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+  }
+  .date-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+  .date-card .dc-icon { font-size: 30px; margin-bottom: 6px; display: block; }
+  .date-card .dc-icon img { width: 30px; height: 30px; object-fit: cover; border-radius: 6px; }
+  .date-card .dc-name { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+  .date-card .dc-date-info { font-size: 11px; color: var(--text-light); margin-bottom: 8px; }
+  .date-card .dc-count {
+    font-size: 28px; font-weight: 800;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .date-card .dc-count.forward { background: linear-gradient(135deg, var(--success), #06B6D4); -webkit-background-clip: text; background-clip: text; }
+  .date-card .dc-count-label { font-size: 12px; color: var(--text-light); margin-top: -2px; }
+  .date-card .dc-mode-tag {
+    position: absolute; top: 8px; right: 8px;
+    font-size: 10px; padding: 1px 8px;
+    border-radius: 10px;
+  }
+  .date-card .dc-edit {
+    position: absolute; top: 8px; left: 8px;
+    width: 22px; height: 22px; border-radius: 50%; border: none;
+    background: var(--bg); cursor: pointer; font-size: 11px;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: var(--transition); color: var(--text-secondary);
+  }
+  .date-card:hover .dc-edit { opacity: 1; }
+
+  .dates-toolbar {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;
+  }
+
+  /* ============ Diary Page ============ */
+  .diary-list { display: flex; flex-direction: column; gap: 10px; }
+  .diary-entry {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .diary-entry:hover { box-shadow: var(--shadow-lg); }
+  .diary-entry .entry-header {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;
+  }
+  .diary-entry .entry-title {
+    font-size: 15px; font-weight: 600;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .diary-entry .entry-mood { font-size: 16px; }
+  .diary-entry .entry-date { font-size: 12px; color: var(--text-light); }
+  .diary-entry .entry-content {
+    font-size: 13px; color: var(--text-secondary); line-height: 1.6;
+    overflow: hidden; display: -webkit-box;
+    -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  .diary-entry .entry-tags { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+  .diary-entry .entry-tags span {
+    padding: 2px 8px; border-radius: 10px;
+    background: var(--primary-bg); color: var(--primary); font-size: 10px;
+  }
+
+  .diary-toolbar {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;
+  }
+
+  .diary-full .full-title { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .diary-full .full-meta {
+    display: flex; align-items: center; gap: 12px;
+    color: var(--text-light); font-size: 13px; margin-bottom: 14px;
+  }
+  .diary-full .full-content {
+    font-size: 15px; line-height: 1.8; color: var(--text); white-space: pre-wrap;
+  }
+  .diary-full .full-tags { display: flex; gap: 6px; margin-top: 14px; }
+  .diary-full .full-tags span {
+    padding: 3px 10px; border-radius: 10px;
+    background: var(--primary-bg); color: var(--primary); font-size: 11px;
+  }
+
+  /* ============ Todo Page ============ */
+  .todo-tabs {
+    display: flex; gap: 4px; margin-bottom: 16px;
+    background: var(--bg); padding: 3px; border-radius: var(--radius-sm);
+  }
+  .todo-tabs button {
+    flex: 1; padding: 8px 16px; border: none; background: transparent;
+    border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500;
+    color: var(--text-secondary); transition: var(--transition); font-family: inherit;
+  }
+  .todo-tabs button.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+  .todo-input-row {
+    display: flex; gap: 8px; margin-bottom: 14px;
+  }
+  .todo-input-row input {
+    flex: 1; padding: 10px 14px;
+    border: 1.5px solid #E2E8F0; border-radius: var(--radius-xs);
+    font-size: 14px; font-family: inherit; background: #FAFAFA;
+    outline: none; transition: var(--transition);
+  }
+  .todo-input-row input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(124,58,237,0.12); }
+
+  .todo-stats {
+    font-size: 12px; color: var(--text-light); margin-bottom: 10px; display: flex; justify-content: space-between;
+  }
+
+  .todo-list { display: flex; flex-direction: column; gap: 4px; }
+  .todo-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; background: var(--card-bg);
+    border-radius: var(--radius-sm); box-shadow: var(--shadow);
+    cursor: pointer; transition: var(--transition);
+  }
+  .todo-item:hover { box-shadow: var(--shadow-lg); }
+  .todo-item .todo-check {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 2px solid #CBD5E1; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: var(--transition); font-size: 11px; color: transparent;
+  }
+  .todo-item.done .todo-check {
+    background: var(--success); border-color: var(--success); color: #fff;
+  }
+  .todo-item .todo-text {
+    flex: 1; font-size: 14px; transition: var(--transition);
+  }
+  .todo-item.done .todo-text {
+    text-decoration: line-through; color: var(--text-light);
+  }
+  .todo-item .todo-del {
+    width: 24px; height: 24px; border: none; background: transparent;
+    cursor: pointer; font-size: 14px; color: var(--text-light);
+    opacity: 0; transition: var(--transition); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .todo-item:hover .todo-del { opacity: 1; }
+  .todo-item .todo-del:hover { background: rgba(239,68,68,0.1); color: var(--danger); }
+
+  .todo-date-nav {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+  }
+  .todo-date-nav button {
+    width: 30px; height: 30px; border: none; background: var(--bg);
+    border-radius: 50%; cursor: pointer; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    transition: var(--transition); color: var(--text-secondary);
+  }
+  .todo-date-nav button:hover { background: var(--primary-bg); color: var(--primary); }
+  .todo-date-nav .todo-date-label { font-size: 15px; font-weight: 600; flex: 1; text-align: center; }
+
+  /* Review */
+  .review-period {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+  }
+  .review-period select {
+    padding: 6px 12px; border: 1.5px solid #E2E8F0; border-radius: var(--radius-xs);
+    background: #FAFAFA; font-size: 13px; font-family: inherit; outline: none;
+  }
+  .review-nav {
+    display: flex; align-items: center; gap: 8px; margin-left: auto;
+  }
+  .review-nav button {
+    width: 28px; height: 28px; border: none; background: var(--bg);
+    border-radius: 50%; cursor: pointer; font-size: 12px;
+    display: flex; align-items: center; justify-content: center; transition: var(--transition);
+  }
+  .review-nav button:hover { background: var(--primary-bg); color: var(--primary); }
+  .review-nav .review-label { font-size: 14px; font-weight: 600; min-width: 80px; text-align: center; }
+
+  .review-grid { display: flex; flex-direction: column; gap: 8px; }
+  .review-day {
+    background: var(--card-bg); border-radius: var(--radius-sm);
+    box-shadow: var(--shadow); padding: 14px 16px;
+  }
+  .review-day .rd-header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+  }
+  .review-day .rd-date { font-weight: 600; font-size: 14px; }
+  .review-day .rd-count { font-size: 12px; color: var(--text-light); }
+  .review-day .rd-items { display: flex; flex-direction: column; gap: 4px; }
+  .review-day .rd-item {
+    font-size: 13px; display: flex; align-items: center; gap: 6px;
+  }
+  .review-day .rd-item .rd-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .review-day .rd-item .rd-dot.habit { background: var(--primary); }
+  .review-day .rd-item .rd-dot.todo { background: var(--success); }
+  .review-day .rd-item.rd-done { text-decoration: line-through; color: var(--text-light); }
+
+  /* ============ Empty State ============ */
+  .empty-state {
+    text-align: center;
+    padding: 50px 20px;
+    color: var(--text-light);
+  }
+  .empty-state .empty-icon { font-size: 42px; margin-bottom: 10px; }
+  .empty-state .empty-text { font-size: 14px; margin-bottom: 4px; color: var(--text-secondary); }
+  .empty-state .empty-hint { font-size: 12px; }
+
+  /* ============ Toast ============ */
+  .toast-container {
+    position: fixed; bottom: 24px; right: 24px; z-index: 2000;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .toast {
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    background: var(--text);
+    color: #fff;
+    font-size: 13px;
+    box-shadow: var(--shadow-lg);
+    animation: toastIn 0.25s ease;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .toast .t-icon { font-size: 16px; }
+  .toast.success { background: var(--success); }
+  .toast.error { background: var(--danger); }
+  .toast.info { background: var(--primary); }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ============ Responsive ============ */
+  @media (max-width: 768px) {
+    .sidebar { width: 56px; }
+    .sidebar-header h1 { font-size: 0; }
+    .sidebar-header h1::after { content: "迹"; font-size: 18px; }
+    .sidebar-header span { display: none; }
+    .nav-item span:not(.nav-icon) { display: none; }
+    .nav-item { justify-content: center; padding: 10px; }
+    .nav-item .nav-badge { display: none; }
+    .nav-section-title { display: none; }
+    .main-body { padding: 14px 16px; }
+    .main-header { padding: 16px 16px 0; }
+    .main-header h2 { font-size: 20px; }
+    .dashboard-grid { grid-template-columns: 1fr; }
+    .dash-quick-grid { grid-template-columns: 1fr; }
+    .asset-summary-bar, .amort-summary { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .icon-grid { grid-template-columns: repeat(6, 1fr); }
+    .dates-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== Sidebar ===== -->
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <h1>迹忆</h1>
+    <span>本地生活记录</span>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">概览</div>
+    <button class="nav-item" data-page="dashboard">
+      <span class="nav-icon">📊</span>
+      <span>仪表盘</span>
+    </button>
+
+    <div class="nav-section-title">记录</div>
+    <button class="nav-item" data-page="habits">
+      <span class="nav-icon">✅</span>
+      <span>习惯打卡</span>
+      <span class="nav-badge" id="habit-count">0</span>
+    </button>
+    <button class="nav-item" data-page="diary">
+      <span class="nav-icon">📝</span>
+      <span>日记</span>
+      <span class="nav-badge" id="diary-count">0</span>
+    </button>
+    <button class="nav-item" data-page="todo">
+      <span class="nav-icon">📋</span>
+      <span>每日清单</span>
+      <span class="nav-badge" id="todo-count">0</span>
+    </button>
+
+    <div class="nav-section-title">资产</div>
+    <button class="nav-item" data-page="assets">
+      <span class="nav-icon">💰</span>
+      <span>资产管理</span>
+      <span class="nav-badge" id="asset-count">0</span>
+    </button>
+    <button class="nav-item" data-page="amortize">
+      <span class="nav-icon">📉</span>
+      <span>资产摊销</span>
+    </button>
+
+    <div class="nav-section-title">日子</div>
+    <button class="nav-item" data-page="dates">
+      <span class="nav-icon">📅</span>
+      <span>重要日期</span>
+      <span class="nav-badge" id="dates-count">0</span>
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="footer-btn" onclick="openDataModal()">⚙️ 数据管理</button>
+    <div class="footer-text">数据仅存于本地</div>
+  </div>
+</aside>
+
+<!-- ===== Main ===== -->
+<div class="main-content">
+  <div class="main-header">
+    <h2 id="page-title">仪表盘</h2>
+    <span class="date-display" id="date-display"></span>
+  </div>
+  <div class="main-body">
+
+    <!-- ===== Dashboard ===== -->
+    <div class="page" id="page-dashboard"></div>
+
+    <!-- ===== Habits ===== -->
+    <div class="page" id="page-habits"></div>
+
+    <!-- ===== Assets ===== -->
+    <div class="page" id="page-assets"></div>
+
+    <!-- ===== Amortization ===== -->
+    <div class="page" id="page-amortize"></div>
+
+    <!-- ===== Important Dates ===== -->
+    <div class="page" id="page-dates"></div>
+
+    <!-- ===== Diary ===== -->
+    <div class="page" id="page-diary"></div>
+
+    <!-- ===== Daily Todo ===== -->
+    <div class="page" id="page-todo"></div>
+
+  </div>
+</div>
+
+<!-- ===== Modal ===== -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal-content">
+    <div class="modal-header">
+      <h3 id="modal-title">标题</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer" id="modal-footer"></div>
+  </div>
+</div>
+
+<!-- ===== Toast ===== -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ============================================================
+//  LUNAR CALENDAR
+//  Solar<->Lunar conversion (1900-2100)
+//  Data from Purple Mountain Observatory
+// ============================================================
+const lunarInfo = [
+  0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
+  0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
+  0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
+  0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
+  0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
+  0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,
+  0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
+  0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,
+  0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
+  0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x05ac0,0x0ab60,0x096d5,0x092e0,
+  0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
+  0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
+  0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
+  0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
+  0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,
+  0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06aa0,0x1a6c4,0x0aae0,
+  0x092e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4,
+  0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,
+  0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,
+  0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a4d0,0x0d150,0x0f252,
+  0x0d520
+];
+
+const Gan = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+const Zhi = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const Animals = ['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
+const lunarMonths = ['正','二','三','四','五','六','七','八','九','十','冬','腊'];
+const lunarDays = ['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十',
+  '十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三',
+  '廿四','廿五','廿六','廿七','廿八','廿九','三十'];
+
+// Get days in a lunar year
+function lunarYearDays(y) {
+  let sum = 348;
+  for (let i = 0x8000; i > 0x8; i >>= 1) sum += (lunarInfo[y-1900] & i) ? 1 : 0;
+  return sum + leapDays(y);
+}
+
+// Get leap month (0 = no leap)
+function leapMonth(y) { return lunarInfo[y-1900] & 0xf; }
+
+// Get days in leap month
+function leapDays(y) {
+  if (leapMonth(y)) return (lunarInfo[y-1900] & 0x10000) ? 30 : 29;
+  return 0;
+}
+
+// Get days in a lunar month (1-12)
+function monthDays(y, m) {
+  return (lunarInfo[y-1900] & (0x10000 >> m)) ? 30 : 29;
+}
+
+// Solar -> Lunar
+function solarToLunar(year, month, day) {
+  const baseDate = new Date(1900, 0, 31); // 1900-01-31 is lunar 1900-01-01
+  const targetDate = new Date(year, month-1, day);
+  let offset = Math.floor((targetDate - baseDate) / 86400000);
+
+  let i, temp = 0;
+  for (i = 1900; i < 2101 && offset > 0; i++) {
+    temp = lunarYearDays(i);
+    offset -= temp;
+  }
+  if (offset < 0) { offset += temp; i--; }
+
+  const lunarYear = i;
+  let leap = leapMonth(i);
+  let isLeap = false;
+
+  for (i = 1; i < 13 && offset > 0; i++) {
+    if (leap > 0 && i === (leap + 1) && !isLeap) {
+      --i; isLeap = true;
+      temp = leapDays(lunarYear);
+    } else {
+      temp = monthDays(lunarYear, i);
+    }
+    if (isLeap && i === (leap + 1)) isLeap = false;
+    offset -= temp;
+  }
+
+  if (offset === 0 && leap > 0 && i === leap + 1) {
+    if (isLeap) { isLeap = false; }
+    else { isLeap = true; --i; }
+  }
+  if (offset < 0) { offset += temp; --i; }
+
+  const lunarMonth = i;
+  const lunarDay = offset + 1;
+
+  // Ganzhi
+  const gzY = Gan[(lunarYear - 4) % 10] + Zhi[(lunarYear - 4) % 12];
+  const animal = Animals[(lunarYear - 4) % 12];
+
+  return {
+    year: lunarYear,
+    month: lunarMonth,
+    day: lunarDay,
+    isLeap,
+    monthStr: (isLeap ? '闰' : '') + lunarMonths[lunarMonth - 1] + '月',
+    dayStr: lunarDays[lunarDay - 1],
+    ganzhi: gzY,
+    animal,
+    festival: getLunarFestival(lunarMonth, lunarDay)
+  };
+}
+
+// Get lunar festival
+function getLunarFestival(m, d) {
+  const map = {
+    '1-1': '春节', '1-15': '元宵节',
+    '2-2': '龙抬头',
+    '5-5': '端午节',
+    '7-7': '七夕节',
+    '7-15': '中元节',
+    '8-15': '中秋节',
+    '9-9': '重阳节',
+    '12-8': '腊八节',
+    '12-23': '小年', '12-24': '小年',
+    '12-30': '除夕', '12-29': '除夕'
+  };
+  return map[m + '-' + d] || '';
+}
+
+// Lunar -> Solar
+function lunarToSolar(year, month, day, isLeap) {
+  const baseDate = new Date(1900, 0, 31);
+  let offset = 0;
+
+  for (let i = 1900; i < year; i++) offset += lunarYearDays(i);
+
+  let leap = leapMonth(year);
+  let isLeapMonth = false;
+  for (let i = 1; i < month; i++) {
+    if (leap > 0 && i === leap) { isLeapMonth = true; offset += leapDays(year); }
+    else offset += monthDays(year, i);
+  }
+
+  if (isLeap && month === leap) offset += leapDays(year);
+  else if (leap > 0 && month > leap) offset += leapDays(year);
+
+  offset += day - 1;
+  const result = new Date(baseDate.getTime() + offset * 86400000);
+  return { year: result.getFullYear(), month: result.getMonth() + 1, day: result.getDate() };
+}
+
+// Get next occurrence of a lunar date
+function nextLunarDate(targetMonth, targetDay, isLeap) {
+  const now = new Date();
+  const curYear = now.getFullYear();
+
+  for (let y = curYear; y <= curYear + 2; y++) {
+    const leap = leapMonth(y);
+    // check if this lunar date exists this year
+    if (isLeap && leap !== targetMonth) continue;
+    if (!isLeap) {
+      // non-leap, check the regular month
+      const solar = lunarToSolar(y, targetMonth, targetDay, false);
+      const sd = new Date(solar.year, solar.month - 1, solar.day);
+      if (sd >= new Date(curYear, now.getMonth(), now.getDate() - 1)) return { ...solar, lunarYear: y };
+    } else if (leap === targetMonth) {
+      const solar = lunarToSolar(y, targetMonth, targetDay, true);
+      const sd = new Date(solar.year, solar.month - 1, solar.day);
+      if (sd >= new Date(curYear, now.getMonth(), now.getDate() - 1)) return { ...solar, lunarYear: y };
+    }
+  }
+  return null;
+}
+
+// Get days between two dates
+function daysBetween(date1, date2) {
+  const d1 = new Date(date1.year, date1.month - 1, date1.day);
+  const d2 = new Date(date2.year, date2.month - 1, date2.day);
+  return Math.round((d2 - d1) / 86400000);
+}
+
+// ============================================================
+//  DATA LAYER
+// ============================================================
+const STORAGE_KEY = 'jiyi_data_v2';
+const DEFAULT_ICONS = ['📚','💪','🏃','🧘','💧','🥗','😴','📖','🎯','✍️','🎨','🧠','🌱','🎵','🧹','☀️','💊','📵','💻','🎬','❤️','🎂','🎉','🌟'];
+
+let appData = {
+  habits: [],
+  assets: [],
+  diaries: [],
+  dates: [],
+  todos: [],
+  customIcons: []
+};
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      appData = {
+        habits: p.habits || [],
+        assets: p.assets || [],
+        diaries: p.diaries || [],
+        dates: p.dates || [],
+        todos: p.todos || [],
+        customIcons: p.customIcons || []
+      };
+      // migrate old assets without purchaseDate
+      appData.assets.forEach(a => { if (!a.purchaseDate) a.purchaseDate = ''; });
+    }
+  } catch(e) { console.warn('Load error', e); }
+}
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+  } catch(e) {
+    if (e.name === 'QuotaExceededError' || e.code === 22)
+      showToast('存储空间已满，请删除一些数据', 'error');
+    else
+      console.warn('Save error', e);
+  }
+  updateBadges();
+}
+
+function genId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+}
+
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr + 'T00:00:00');
+  const wk = ['日','一','二','三','四','五','六'];
+  return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 周${wk[d.getDay()]}`;
+}
+
+function friendlyTime(iso) {
+  const diff = Date.now() - new Date(iso).getTime();
+  const mins = Math.floor(diff/60000);
+  if (mins < 1) return '刚刚';
+  if (mins < 60) return `${mins}分钟前`;
+  const hrs = Math.floor(mins/60);
+  if (hrs < 24) return `${hrs}小时前`;
+  const days = Math.floor(hrs/24);
+  return `${days}天前`;
+}
+
+function updateBadges() {
+  document.getElementById('habit-count').textContent = appData.habits.length;
+  document.getElementById('asset-count').textContent = appData.assets.length;
+  document.getElementById('diary-count').textContent = appData.diaries.length;
+  document.getElementById('dates-count').textContent = appData.dates.length;
+  document.getElementById('todo-count').textContent = appData.todos.length;
+}
+
+// ============================================================
+//  TOAST
+// ============================================================
+function showToast(msg, type='success') {
+  const icons = { success: '✓', error: '✕', info: '●' };
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span class="t-icon">${icons[type]||'●'}</span>${msg}`;
+  c.appendChild(t);
+  setTimeout(() => { t.style.opacity='0'; t.style.transform='translateY(10px)'; t.style.transition='0.3s'; }, 2500);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// ============================================================
+//  NAVIGATION
+// ============================================================
+const PAGE_TITLES = {
+  dashboard: '仪表盘', habits: '习惯打卡', assets: '资产管理',
+  amortize: '资产摊销', dates: '重要日期', diary: '日记', todo: '每日清单'
+};
+
+function navigateTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`page-${page}`).classList.add('active');
+  const navBtn = document.querySelector(`.nav-item[data-page="${page}"]`);
+  if (navBtn) navBtn.classList.add('active');
+  document.getElementById('page-title').textContent = PAGE_TITLES[page] || page;
+  renderPage(page);
+}
+
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => navigateTo(item.dataset.page));
+});
+
+function renderPage(page) {
+  if (page === 'dashboard') renderDashboard();
+  else if (page === 'habits') renderHabits();
+  else if (page === 'assets') renderAssets();
+  else if (page === 'amortize') renderAmortization();
+  else if (page === 'dates') renderDates();
+  else if (page === 'diary') renderDiary();
+  else if (page === 'todo') renderTodo();
+}
+
+// ============================================================
+//  ICON PICKER
+// ============================================================
+let iconPickerCallback = null;
+let selectedIcon = '📚';
+
+function buildIconPicker(containerId, currentIcon, onSelect) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  iconPickerCallback = onSelect;
+  selectedIcon = currentIcon || '📚';
+
+  container.innerHTML = `
+    <div class="icon-picker-trigger" onclick="toggleIconPanel(this)">
+      <span class="icon-preview">
+        ${(currentIcon && currentIcon.startsWith('data:')) ? `<img src="${currentIcon}">` : (currentIcon || '📚')}
+      </span>
+      <span style="font-size:13px;color:var(--text-secondary)">点击选择图标或上传图片</span>
+    </div>
+    <div class="icon-picker-panel" id="icon-panel-${containerId}">
+      <div class="icon-grid" id="icon-grid-${containerId}"></div>
+      <div class="icon-upload-area" onclick="document.getElementById('icon-file-${containerId}').click()">
+        📁 上传自定义图片
+        <input type="file" id="icon-file-${containerId}" accept="image/*" onchange="handleIconUpload(event, '${containerId}')">
+      </div>
+    </div>
+  `;
+
+  const grid = document.getElementById(`icon-grid-${containerId}`);
+  const allIcons = [...DEFAULT_ICONS, ...appData.customIcons];
+  allIcons.forEach(icon => {
+    const btn = document.createElement('button');
+    if (icon.startsWith('data:')) btn.innerHTML = `<img src="${icon}">`;
+    else btn.textContent = icon;
+    btn.onclick = () => selectIconInPicker(icon, containerId);
+    grid.appendChild(btn);
+  });
+}
+
+function toggleIconPanel(el) {
+  const panel = el.parentElement.querySelector('.icon-picker-panel');
+  if (panel) panel.classList.toggle('open');
+}
+
+function selectIconInPicker(icon, containerId) {
+  selectedIcon = icon;
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  const preview = container.querySelector('.icon-preview');
+  if (icon.startsWith('data:')) preview.innerHTML = `<img src="${icon}">`;
+  else preview.textContent = icon;
+  container.querySelectorAll('.icon-grid button').forEach(b => b.classList.remove('selected'));
+  container.querySelectorAll('.icon-grid button').forEach(b => {
+    if ((b.textContent === icon && !icon.startsWith('data:')) ||
+        (b.querySelector('img') && b.querySelector('img').src === icon)) {
+      b.classList.add('selected');
+    }
+  });
+  if (iconPickerCallback) iconPickerCallback(icon);
+}
+
+function handleIconUpload(e, containerId) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { showToast('请上传图片文件', 'error'); return; }
+  if (file.size > 200*1024) { showToast('图片太大，请压缩到200KB以内', 'error'); return; }
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const dataUrl = ev.target.result;
+    if (!appData.customIcons.includes(dataUrl)) {
+      appData.customIcons.push(dataUrl);
+      saveData();
+    }
+    selectIconInPicker(dataUrl, containerId);
+    const grid = document.getElementById(`icon-grid-${containerId}`);
+    if (grid) {
+      const btn = document.createElement('button');
+      btn.innerHTML = `<img src="${dataUrl}">`;
+      btn.onclick = () => selectIconInPicker(dataUrl, containerId);
+      btn.classList.add('selected');
+      grid.appendChild(btn);
+    }
+    showToast('图标上传成功');
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+
+// ============================================================
+//  DASHBOARD
+// ============================================================
+function renderDashboard() {
+  const today = new Date();
+  const wk = ['日','一','二','三','四','五','六'];
+  document.getElementById('date-display').textContent =
+    `${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日 周${wk[today.getDay()]}`;
+
+  const hTotal = appData.habits.length;
+  const hDone = appData.habits.filter(h => h.logs && h.logs[todayStr()]).length;
+  const totalAssetValue = appData.assets.reduce((s,a) => s + (Number(a.value)||0), 0);
+  const diaryCount = appData.diaries.length;
+
+  // Get upcoming dates
+  const upcomingDates = getUpcomingDates(4);
+
+  document.getElementById('page-dashboard').innerHTML = `
+    <div class="dashboard-grid">
+      <div class="stat-card" style="border-left:4px solid var(--primary)">
+        <div class="stat-label">✅ 习惯打卡</div>
+        <div class="stat-value">${hDone}/${hTotal}</div>
+        <div class="stat-sub">今日已完成</div>
+      </div>
+      <div class="stat-card" style="border-left:4px solid var(--success)">
+        <div class="stat-label">💰 资产总计</div>
+        <div class="stat-value" style="font-size:22px">¥${totalAssetValue.toLocaleString()}</div>
+        <div class="stat-sub">共 ${appData.assets.length} 项资产</div>
+      </div>
+    </div>
+
+    <div class="dash-quick-grid">
+      <div class="dash-section-card">
+        <div class="dsc-header">
+          <h4>✅ 今日打卡</h4>
+          <span style="font-size:11px;color:var(--text-light)">${hDone}/${hTotal}</span>
+        </div>
+        <div id="dash-today-habits"></div>
+      </div>
+      <div class="dash-section-card">
+        <div class="dsc-header">
+          <h4>📅 即将到来</h4>
+          <span style="font-size:11px;color:var(--text-light)">${upcomingDates.length} 个</span>
+        </div>
+        <div id="dash-upcoming-dates"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3>📝 最近日记</h3>
+        <button class="btn btn-sm btn-secondary" onclick="navigateTo('diary')">查看更多</button>
+      </div>
+      <div id="dash-recent-diaries"></div>
+    </div>
+  `;
+
+  // Today habits
+  const thEl = document.getElementById('dash-today-habits');
+  if (hTotal === 0) {
+    thEl.innerHTML = `<div class="empty-state" style="padding:24px 10px"><div class="empty-text" style="font-size:13px">还没有习惯</div><div class="empty-hint" style="font-size:11px">去「习惯打卡」建立吧</div></div>`;
+  } else {
+    thEl.innerHTML = '<div class="today-habits-mini"></div>';
+    const grid = thEl.firstChild;
+    appData.habits.forEach(h => {
+      const done = h.logs && h.logs[todayStr()];
+      const isCustom = h.icon && h.icon.startsWith('data:');
+      const div = document.createElement('div');
+      div.className = `today-habit-mini${done?' done':''}`;
+      div.innerHTML = `<span class="hm-icon">${isCustom ? `<img src="${h.icon}">` : (h.icon||'📚')}</span>
+        <span class="hm-name">${h.name}</span>`;
+      div.onclick = () => toggleHabit(h.id);
+      grid.appendChild(div);
+    });
+  }
+
+  // Upcoming dates
+  const udEl = document.getElementById('dash-upcoming-dates');
+  if (upcomingDates.length === 0) {
+    udEl.innerHTML = `<div class="empty-state" style="padding:24px 10px"><div class="empty-text" style="font-size:13px">没有即将到来的日期</div><div class="empty-hint" style="font-size:11px">去「重要日期」添加</div></div>`;
+  } else {
+    udEl.innerHTML = '<div class="upcoming-dates-mini"></div>';
+    const list = udEl.firstChild;
+    upcomingDates.forEach(d => {
+      const isCustom = d.icon && d.icon.startsWith('data:');
+      const div = document.createElement('div');
+      div.className = 'upcoming-date-mini';
+      div.innerHTML = `
+        <span class="ud-icon">${isCustom ? `<img src="${d.icon}">` : (d.icon||'📅')}</span>
+        <span class="ud-info"><span class="ud-name">${d.name}</span></span>
+        <span class="ud-days">${d.days > 0 ? d.days+'天' : '今天'}</span>
+      `;
+      div.onclick = () => navigateTo('dates');
+      list.appendChild(div);
+    });
+  }
+
+  // Recent diaries
+  const rdEl = document.getElementById('dash-recent-diaries');
+  const sorted = [...appData.diaries].sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
+  if (sorted.length === 0) {
+    rdEl.innerHTML = `<div class="empty-state" style="padding:20px"><div class="empty-icon" style="font-size:32px">📝</div><div class="empty-text" style="font-size:13px">还没有日记</div></div>`;
+  } else {
+    rdEl.innerHTML = '<div class="recent-diaries-mini"></div>';
+    const list = rdEl.firstChild;
+    sorted.forEach(d => {
+      const div = document.createElement('div');
+      div.className = 'rd-mini-item';
+      div.innerHTML = `<span class="rd-date">${d.date.slice(5)}</span>
+        <span class="rd-title">${d.mood||''} ${d.title||'无题'}</span>`;
+      div.onclick = () => viewDiaryDetail(d.id);
+      list.appendChild(div);
+    });
+  }
+}
+
+// ============================================================
+//  HABITS
+// ============================================================
+function renderHabits() {
+  const now = new Date();
+  const wk = ['日','一','二','三','四','五','六'];
+  document.getElementById('page-habits').innerHTML = `
+    <div class="habits-toolbar">
+      <span style="font-size:14px;color:var(--text-secondary)">${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 星期${wk[now.getDay()]}</span>
+      <button class="btn btn-primary" onclick="openHabitModal()">➕ 新建习惯</button>
+    </div>
+    <div id="habits-grid"></div>
+  `;
+
+  const container = document.getElementById('habits-grid');
+  if (appData.habits.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">✅</div><div class="empty-text">还没有习惯</div><div class="empty-hint">点击右上角「新建习惯」开始建立你的习惯追踪</div></div>`;
+    return;
+  }
+
+  container.innerHTML = '<div class="habit-grid"></div>';
+  const grid = container.firstChild;
+  const sorted = [...appData.habits].sort((a,b) => {
+    const aD = a.logs && a.logs[todayStr()] ? 1 : 0;
+    const bD = b.logs && b.logs[todayStr()] ? 1 : 0;
+    if (aD !== bD) return aD - bD;
+    return (b.streak||0) - (a.streak||0);
+  });
+
+  sorted.forEach(h => {
+    const done = h.logs && h.logs[todayStr()];
+    const isCustom = h.icon && h.icon.startsWith('data:');
+    let wkHtml = '<div class="habit-weekly">';
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate()-i);
+      const ds = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      wkHtml += `<span class="day${h.logs && h.logs[ds]?' done':''}${ds===todayStr()?' today':''}">${d.getDate()}</span>`;
+    }
+    wkHtml += '</div>';
+
+    const card = document.createElement('div');
+    card.className = `habit-card${done?' done':''}`;
+    card.innerHTML = `
+      <button class="h-edit" onclick="event.stopPropagation();openHabitModal('${h.id}')">✎</button>
+      <span class="h-check">${done?'✓':''}</span>
+      <span class="h-icon">${isCustom ? `<img src="${h.icon}">` : (h.icon||'📚')}</span>
+      <div class="h-name">${h.name}</div>
+      <div class="h-streak">🔥 连续 ${h.streak||0} 天</div>
+      ${wkHtml}
+    `;
+    card.onclick = () => toggleHabit(h.id);
+    grid.appendChild(card);
+  });
+}
+
+function toggleHabit(id) {
+  const h = appData.habits.find(x => x.id === id);
+  if (!h) return;
+  if (!h.logs) h.logs = {};
+  if (h.logs[todayStr()]) {
+    delete h.logs[todayStr()];
+    showToast(`已取消「${h.name}」打卡`);
+  } else {
+    h.logs[todayStr()] = true;
+    showToast(`✅ 「${h.name}」打卡成功`);
+  }
+  h.streak = calcStreak(h.logs);
+  saveData();
+  const active = document.querySelector('.page.active');
+  if (active) renderPage(active.id.replace('page-',''));
+}
+
+function calcStreak(logs) {
+  if (!logs) return 0;
+  let s = 0;
+  const d = new Date();
+  while (true) {
+    const ds = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    if (logs[ds]) { s++; d.setDate(d.getDate()-1); }
+    else break;
+  }
+  return s;
+}
+
+function openHabitModal(editId) {
+  const isEdit = !!editId;
+  const h = isEdit ? appData.habits.find(x => x.id === editId) : null;
+  setModal(isEdit?'编辑习惯':'新建习惯', `
+    <div class="form-group">
+      <label>习惯名称</label>
+      <input class="form-input" id="habit-name" value="${h?h.name:''}" placeholder="例如：晨跑30分钟">
+    </div>
+    <div class="form-group">
+      <label>图标</label>
+      <div id="habit-icon-picker"></div>
+    </div>
+  `, ()=>{
+    const name = document.getElementById('habit-name').value.trim();
+    if (!name) { showToast('请输入习惯名称','error'); return; }
+    if (isEdit) { h.name=name; h.icon=selectedIcon; saveData(); showToast(`「${name}」已更新`); }
+    else {
+      appData.habits.push({ id:genId(), name, icon:selectedIcon, logs:{}, streak:0, createdAt:new Date().toISOString() });
+      saveData(); showToast(`✅ 「${name}」习惯已创建`);
+    }
+    closeModal(); renderPage('habits');
+  });
+  openModal();
+  setTimeout(()=>buildIconPicker('habit-icon-picker', h?h.icon:'💪'), 50);
+}
+
+// ============================================================
+//  ASSETS
+// ============================================================
+function renderAssets() {
+  const total = appData.assets.reduce((s,a) => s+(Number(a.value)||0), 0);
+  const cats = {};
+  appData.assets.forEach(a => {
+    const c = a.category||'其他';
+    cats[c] = (cats[c]||0) + (Number(a.value)||0);
+  });
+  const topCat = Object.entries(cats).sort((a,b) => b[1]-a[1])[0];
+
+  document.getElementById('page-assets').innerHTML = `
+    <div class="asset-summary-bar">
+      <div class="as-card"><div class="as-label">总资产</div><div class="as-value" style="color:var(--success)">¥${total.toLocaleString()}</div></div>
+      <div class="as-card"><div class="as-label">资产数量</div><div class="as-value">${appData.assets.length} 项</div></div>
+      <div class="as-card"><div class="as-label">最多类别</div><div class="as-value" style="font-size:18px">${topCat?topCat[0]:'-'}</div></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <span style="font-size:13px;color:var(--text-secondary)">共 ${appData.assets.length} 项资产</span>
+      <button class="btn btn-primary" onclick="openAssetModal()">➕ 添加资产</button>
+    </div>
+    <div id="assets-list"></div>
+  `;
+
+  const container = document.getElementById('assets-list');
+  if (appData.assets.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">💰</div><div class="empty-text">还没有资产记录</div><div class="empty-hint">点击右上角「添加资产」开始管理</div></div>`;
+    return;
+  }
+  container.innerHTML = '<div class="asset-list"></div>';
+  const list = container.firstChild;
+  appData.assets.forEach(a => {
+    const isCustom = a.icon && a.icon.startsWith('data:');
+    const div = document.createElement('div');
+    div.className = 'asset-item';
+    div.innerHTML = `
+      <span class="a-icon">${isCustom ? `<img src="${a.icon}">` : (a.icon||'💼')}</span>
+      <div class="a-info">
+        <div class="a-name">${a.name}</div>
+        <div class="a-category">${a.category||'未分类'}${a.purchaseDate?' · 购买于'+a.purchaseDate:''}</div>
+      </div>
+      <div class="a-value">
+        <div class="a-price">¥${(Number(a.value)||0).toLocaleString()}</div>
+      </div>
+      <div class="a-actions">
+        <button class="btn-icon btn-icon-sm" onclick="openAssetModal('${a.id}')">✎</button>
+        <button class="btn-icon btn-icon-sm" style="color:var(--danger);background:rgba(239,68,68,0.1)" onclick="deleteAsset('${a.id}')">🗑</button>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function openAssetModal(editId) {
+  const isEdit = !!editId;
+  const a = isEdit ? appData.assets.find(x => x.id===editId) : null;
+  setModal(isEdit?'编辑资产':'添加资产', `
+    <div class="form-row">
+      <div class="form-group">
+        <label>资产名称</label>
+        <input class="form-input" id="asset-name" value="${a?a.name:''}" placeholder="例如：MacBook Pro">
+      </div>
+      <div class="form-group">
+        <label>价值 (¥)</label>
+        <input class="form-input" id="asset-value" type="number" value="${a?a.value:''}" placeholder="0">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>分类</label>
+        <select class="form-select" id="asset-category">
+          ${['电子产品','房产','车辆','股票基金','收藏品','家居','数码设备','奢侈品','其他'].map(c =>
+            `<option value="${c}" ${a&&a.category===c?'selected':''}>${c}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>购买日期（用于摊销计算）</label>
+        <input class="form-input" id="asset-date" type="date" value="${a?a.purchaseDate||'':''}">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>图标</label>
+      <div id="asset-icon-picker"></div>
+    </div>
+    <div class="form-group">
+      <label>备注</label>
+      <input class="form-input" id="asset-notes" value="${a?a.notes||'':''}" placeholder="可选">
+    </div>
+  `, ()=>{
+    const name = document.getElementById('asset-name').value.trim();
+    if (!name) { showToast('请输入资产名称','error'); return; }
+    const value = parseFloat(document.getElementById('asset-value').value)||0;
+    if (isEdit) {
+      Object.assign(a, { name, value, category:document.getElementById('asset-category').value, purchaseDate:document.getElementById('asset-date').value, icon:selectedIcon, notes:document.getElementById('asset-notes').value.trim() });
+      saveData(); showToast(`「${name}」已更新`);
+    } else {
+      appData.assets.push({ id:genId(), name, value, category:document.getElementById('asset-category').value, purchaseDate:document.getElementById('asset-date').value, icon:selectedIcon, notes:document.getElementById('asset-notes').value.trim(), createdAt:new Date().toISOString() });
+      saveData(); showToast(`💰 「${name}」已添加`);
+    }
+    closeModal(); renderPage('assets');
+  });
+  openModal();
+  setTimeout(()=>buildIconPicker('asset-icon-picker', a?a.icon:'💼'), 50);
+}
+
+function deleteAsset(id) {
+  const a = appData.assets.find(x => x.id===id);
+  if (!a || !confirm(`确定删除「${a.name}」吗？`)) return;
+  appData.assets = appData.assets.filter(x => x.id !== id);
+  saveData(); showToast(`已删除「${a.name}」`);
+  renderPage('assets');
+}
+
+// ============================================================
+//  AMORTIZATION (NEW)
+// ============================================================
+function renderAmortization() {
+  const now = new Date();
+  let totalDaily = 0;
+  const items = [];
+
+  appData.assets.forEach(a => {
+    const val = Number(a.value)||0;
+    let daysOwned = 0;
+    let daily = 0;
+    if (a.purchaseDate) {
+      const pd = new Date(a.purchaseDate + 'T00:00:00');
+      daysOwned = Math.floor((now - pd) / 86400000);
+      if (daysOwned < 0) daysOwned = 0;
+      daily = daysOwned > 0 ? val / daysOwned : val;
+    }
+    totalDaily += daily;
+    items.push({ ...a, val, daysOwned, daily });
+  });
+
+  items.sort((a,b) => b.daily - a.daily);
+
+  document.getElementById('page-amortize').innerHTML = `
+    <div class="amort-summary">
+      <div class="am-card">
+        <div class="am-label">每日总摊销</div>
+        <div class="am-value" style="color:var(--accent)">¥${totalDaily.toFixed(2)}</div>
+        <div class="am-sub">所有资产每天平均消耗</div>
+      </div>
+      <div class="am-card">
+        <div class="am-label">摊销资产数</div>
+        <div class="am-value">${items.filter(i=>i.daysOwned>0).length}/${items.length}</div>
+        <div class="am-sub">已有购买日期的资产 / 总资产</div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <span style="font-size:13px;color:var(--text-secondary)">按每日摊销额从高到低排序</span>
+      <button class="btn btn-sm btn-secondary" onclick="navigateTo('assets')">去管理资产</button>
+    </div>
+    <div id="amort-list"></div>
+  `;
+
+  const container = document.getElementById('amort-list');
+  if (items.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">📉</div><div class="empty-text">还没有资产记录</div><div class="empty-hint">先去「资产管理」添加资产并设置购买日期</div></div>`;
+    return;
+  }
+
+  container.innerHTML = '<div class="amort-list"></div>';
+  const list = container.firstChild;
+  items.forEach(a => {
+    const isCustom = a.icon && a.icon.startsWith('data:');
+    const div = document.createElement('div');
+    div.className = 'amort-item';
+
+    let costHtml;
+    if (!a.purchaseDate) {
+      costHtml = `<div style="font-size:12px;color:var(--text-light)">未设置购买日期</div>`;
+    } else if (a.daysOwned === 0) {
+      costHtml = `<div style="font-size:12px;color:var(--text-light)">刚购买</div>`;
+    } else {
+      costHtml = `
+        <div class="am-daily">¥${a.daily.toFixed(2)}</div>
+        <div class="am-daily-label">/ 天 · 已用 ${a.daysOwned} 天</div>
+      `;
+    }
+
+    div.innerHTML = `
+      <span class="am-icon">${isCustom ? `<img src="${a.icon}">` : (a.icon||'💼')}</span>
+      <div class="am-info">
+        <div class="am-name">${a.name}</div>
+        <div class="am-meta">${a.category||'未分类'} · ¥${a.val.toLocaleString()}</div>
+      </div>
+      <div class="am-cost">${costHtml}</div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+// ============================================================
+//  IMPORTANT DATES (NEW)
+// ============================================================
+function getUpcomingDates(limit) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const results = [];
+
+  appData.dates.forEach(d => {
+    try {
+      let targetDate = null;
+      let label = '';
+
+      if (d.dateType === 'solar') {
+        if (d.isRecurring) {
+          // Find next occurrence
+          let tryY = now.getFullYear();
+          let td = new Date(tryY, d.month-1, d.day);
+          if (td < today) { tryY++; td = new Date(tryY, d.month-1, d.day); }
+          targetDate = { year: tryY, month: d.month, day: d.day };
+          label = `每年 ${d.month}月${d.day}日`;
+        } else {
+          targetDate = { year: d.year, month: d.month, day: d.day };
+          label = `${d.year}年${d.month}月${d.day}日`;
+        }
+      } else {
+        // lunar
+        if (d.isRecurring) {
+          const next = nextLunarDate(d.month, d.day, d.isLeapMonth||false);
+          if (next) {
+            targetDate = { year: next.year, month: next.month, day: next.day };
+            const ld = solarToLunar(next.year, next.month, next.day);
+            label = `农历 ${ld.monthStr}${ld.dayStr}`;
+          }
+        } else {
+          const solar = lunarToSolar(d.year, d.month, d.day, d.isLeapMonth||false);
+          targetDate = { year: solar.year, month: solar.month, day: solar.day };
+          const ld = solarToLunar(solar.year, solar.month, solar.day);
+          label = `农历 ${d.year}年 ${ld.monthStr}${ld.dayStr}`;
+        }
+      }
+
+      if (targetDate) {
+        const td = new Date(targetDate.year, targetDate.month-1, targetDate.day);
+        const days = Math.round((td - today) / 86400000);
+        results.push({ ...d, targetDate, days, label });
+      }
+    } catch(e) { /* skip invalid dates */ }
+  });
+
+  // Sort: countdown (soonest first), then forward (longest first)
+  results.sort((a,b) => {
+    if (a.countMode !== b.countMode) return a.countMode === 'countdown' ? -1 : 1;
+    if (a.countMode === 'countdown') return a.days - b.days;
+    return b.days - a.days;
+  });
+  return limit ? results.slice(0, limit) : results;
+}
+
+function renderDates() {
+  const all = getUpcomingDates();
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  document.getElementById('page-dates').innerHTML = `
+    <div class="dates-toolbar">
+      <span style="font-size:13px;color:var(--text-secondary)">共 ${appData.dates.length} 个重要日期</span>
+      <button class="btn btn-primary" onclick="openDateModal()">➕ 新建日期</button>
+    </div>
+    <div id="dates-grid"></div>
+  `;
+
+  const container = document.getElementById('dates-grid');
+  if (appData.dates.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-text">还没有重要日期</div><div class="empty-hint">添加生日、纪念日、倒计时等，支持农历和周期重复</div></div>`;
+    return;
+  }
+
+  container.innerHTML = '<div class="dates-grid"></div>';
+  const grid = container.firstChild;
+
+  // Sort: countdown (upcoming first), then forward (longest first)
+  const sorted = [...all].sort((a,b) => {
+    if (a.countMode !== b.countMode) return a.countMode === 'countdown' ? -1 : 1;
+    if (a.countMode === 'countdown') return a.days - b.days;
+    return b.days - a.days;
+  });
+
+  sorted.forEach(d => {
+    const days = d.countMode === 'countdown' ? d.days : Math.abs(d.days);
+    const isCustom = d.icon && d.icon.startsWith('data:');
+    // Calculate precise date for display
+    let dateDisplay = d.label || '';
+    const card = document.createElement('div');
+    card.className = 'date-card';
+
+    const modeLabel = d.countMode === 'countdown' ? '倒数' : '正数';
+    const modeTagClass = d.countMode === 'countdown' ? 'tag-purple' : 'tag-green';
+
+    card.innerHTML = `
+      <button class="dc-edit" onclick="event.stopPropagation();openDateModal('${d.id}')">✎</button>
+      <span class="dc-mode-tag tag ${modeTagClass}">${modeLabel}</span>
+      <span class="dc-icon">${isCustom ? `<img src="${d.icon}">` : (d.icon||'📅')}</span>
+      <div class="dc-name">${d.name}</div>
+      <div class="dc-date-info">${dateDisplay}${d.isRecurring?' · 每年':''}</div>
+      <div class="dc-count ${d.countMode}">${days >= 0 ? days : 0}</div>
+      <div class="dc-count-label">${d.countMode === 'countdown' ? '天后' : '天前'}</div>
+    `;
+    card.onclick = () => openDateModal(d.id);
+    grid.appendChild(card);
+  });
+}
+
+function openDateModal(editId) {
+  const isEdit = !!editId;
+  const d = isEdit ? appData.dates.find(x => x.id === editId) : null;
+
+  const dateType = d ? d.dateType : 'solar';
+  const countMode = d ? d.countMode : 'countdown';
+  const isRecurring = d ? d.isRecurring : false;
+
+  // For display in modal, prepare date values
+  const solarDate = d && d.dateType === 'solar' && d.year ? `${d.year}-${String(d.month).padStart(2,'0')}-${String(d.day).padStart(2,'0')}` : '';
+  const lunarStr = d && d.dateType === 'lunar' ? `${d.month}-${d.day}` : '';
+
+  setModal(isEdit?'编辑日期':'新建日期', `
+    <div class="form-group">
+      <label>名称</label>
+      <input class="form-input" id="date-name" value="${d?d.name:''}" placeholder="例如：生日、纪念日">
+    </div>
+    <div class="form-group">
+      <label>日期类型</label>
+      <div class="toggle-group" id="date-type-toggle">
+        <button type="button" class="${dateType==='solar'?'active':''}" data-val="solar" onclick="setDateType('solar')">☀️ 公历</button>
+        <button type="button" class="${dateType==='lunar'?'active':''}" data-val="lunar" onclick="setDateType('lunar')">🌙 农历</button>
+      </div>
+    </div>
+    <div class="form-group" id="date-solar-group" style="display:${dateType==='solar'?'block':'none'}">
+      <label>日期</label>
+      <input class="form-input" id="date-solar-input" type="date" value="${solarDate}">
+    </div>
+    <div class="form-group" id="date-lunar-group" style="display:${dateType==='lunar'?'block':'none'}">
+      <label>农历月日</label>
+      <div class="form-row">
+        <select class="form-select" id="date-lunar-month">
+          ${[1,2,3,4,5,6,7,8,9,10,11,12].map(m =>
+            `<option value="${m}" ${d&&d.dateType==='lunar'&&d.month===m?'selected':''}>${['正','二','三','四','五','六','七','八','九','十','冬','腊'][m-1]}月</option>`
+          ).join('')}
+        </select>
+        <select class="form-select" id="date-lunar-day">
+          ${Array.from({length:30}, (_,i) =>
+            `<option value="${i+1}" ${d&&d.dateType==='lunar'&&d.day===i+1?'selected':''}>${['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十',
+              '十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'][i]}</option>`
+          ).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>计数方式</label>
+      <div class="toggle-group" id="count-mode-toggle">
+        <button type="button" class="${countMode==='countdown'?'active':''}" data-val="countdown" onclick="setCountMode('countdown')">⏳ 倒计时</button>
+        <button type="button" class="${countMode==='forward'?'active':''}" data-val="forward" onclick="setCountMode('forward')">⏱ 正计时</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>重复</label>
+      <div class="toggle-group" id="recurring-toggle">
+        <button type="button" class="${!isRecurring?'active':''}" data-val="no" onclick="setRecurring(false)">🔁 不重复</button>
+        <button type="button" class="${isRecurring?'active':''}" data-val="yes" onclick="setRecurring(true)">🔄 每年重复</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>图标</label>
+      <div id="date-icon-picker"></div>
+    </div>
+  `, ()=>{
+    const name = document.getElementById('date-name').value.trim();
+    if (!name) { showToast('请输入名称','error'); return; }
+
+    const finalDateType = document.querySelector('#date-type-toggle .active')?.dataset.val || 'solar';
+    const finalCountMode = document.querySelector('#count-mode-toggle .active')?.dataset.val || 'countdown';
+    const finalRecurring = document.querySelector('#recurring-toggle .active')?.dataset.val === 'yes';
+
+    if (finalDateType === 'solar') {
+      const solarVal = document.getElementById('date-solar-input').value;
+      if (!solarVal) { showToast('请选择日期','error'); return; }
+      const parts = solarVal.split('-');
+      const sy = parseInt(parts[0]), sm = parseInt(parts[1]), sd = parseInt(parts[2]);
+
+      // For recurring solar dates, year doesn't matter for the date, but we use current year for reference
+      if (isEdit) {
+        d.name = name;
+        d.dateType = 'solar';
+        d.year = finalRecurring ? 2000 : sy;
+        d.month = sm;
+        d.day = sd;
+        d.isRecurring = finalRecurring;
+        d.countMode = finalCountMode;
+        d.icon = selectedIcon;
+        saveData(); showToast(`「${name}」已更新`);
+      } else {
+        appData.dates.push({
+          id: genId(), name, dateType: 'solar',
+          year: finalRecurring ? 2000 : sy,
+          month: sm, day: sd,
+          isRecurring: finalRecurring,
+          countMode: finalCountMode,
+          isLeapMonth: false,
+          icon: selectedIcon,
+          createdAt: new Date().toISOString()
+        });
+        saveData(); showToast(`📅 「${name}」已创建`);
+      }
+    } else {
+      const lm = parseInt(document.getElementById('date-lunar-month').value);
+      const ld = parseInt(document.getElementById('date-lunar-day').value);
+
+      if (isEdit) {
+        d.name = name;
+        d.dateType = 'lunar';
+        d.year = d.year || 2000;
+        d.month = lm;
+        d.day = ld;
+        d.isRecurring = finalRecurring;
+        d.countMode = finalCountMode;
+        d.icon = selectedIcon;
+        saveData(); showToast(`「${name}」已更新`);
+      } else {
+        appData.dates.push({
+          id: genId(), name, dateType: 'lunar',
+          year: 2000,
+          month: lm, day: ld,
+          isRecurring: finalRecurring,
+          countMode: finalCountMode,
+          isLeapMonth: false,
+          icon: selectedIcon,
+          createdAt: new Date().toISOString()
+        });
+        saveData(); showToast(`📅 「${name}」已创建`);
+      }
+    }
+    closeModal(); renderPage('dates');
+  }, [
+    { text: '🗑 删除', class: 'btn-danger', action: ()=>{
+      if (!isEdit) return;
+      if (!confirm(`确定删除「${d.name}」吗？`)) return;
+      appData.dates = appData.dates.filter(x => x.id !== editId);
+      saveData(); showToast('已删除');
+      closeModal(); renderPage('dates');
+    }}
+  ]);
+  openModal();
+  setTimeout(()=>buildIconPicker('date-icon-picker', d?d.icon:'📅'), 50);
+}
+
+// Date modal helper functions
+function setDateType(type) {
+  document.querySelectorAll('#date-type-toggle button').forEach(b => b.classList.toggle('active', b.dataset.val === type));
+  document.getElementById('date-solar-group').style.display = type === 'solar' ? 'block' : 'none';
+  document.getElementById('date-lunar-group').style.display = type === 'lunar' ? 'block' : 'none';
+}
+function setCountMode(mode) {
+  document.querySelectorAll('#count-mode-toggle button').forEach(b => b.classList.toggle('active', b.dataset.val === mode));
+}
+function setRecurring(val) {
+  document.querySelectorAll('#recurring-toggle button').forEach(b => b.classList.toggle('active', b.dataset.val === (val?'yes':'no')));
+}
+
+// ============================================================
+//  DIARY
+// ============================================================
+function renderDiary() {
+  document.getElementById('page-diary').innerHTML = `
+    <div class="diary-toolbar">
+      <span style="font-size:13px;color:var(--text-secondary)">共 ${appData.diaries.length} 篇日记</span>
+      <button class="btn btn-primary" onclick="openDiaryModal()">✏️ 写日记</button>
+    </div>
+    <div id="diary-list"></div>
+  `;
+
+  const container = document.getElementById('diary-list');
+  if (appData.diaries.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-text">还没有日记</div><div class="empty-hint">点击右上角「写日记」记录生活</div></div>`;
+    return;
+  }
+
+  container.innerHTML = '<div class="diary-list"></div>';
+  const list = container.firstChild;
+  const sorted = [...appData.diaries].sort((a,b) => new Date(b.date) - new Date(a.date));
+
+  sorted.forEach(d => {
+    const div = document.createElement('div');
+    div.className = 'diary-entry';
+    const clean = (d.content||'').replace(/[#*`\n]/g,' ').slice(0, 80);
+    div.innerHTML = `
+      <div class="entry-header">
+        <div class="entry-title">${d.mood||''} ${d.title||'无题'}</div>
+        <span class="entry-date">${formatDate(d.date)}</span>
+      </div>
+      <div class="entry-content">${clean}</div>
+      ${d.tags&&d.tags.length ? `<div class="entry-tags">${d.tags.map(t=>`<span>${t}</span>`).join('')}</div>` : ''}
+    `;
+    div.onclick = () => viewDiaryDetail(d.id);
+    list.appendChild(div);
+  });
+}
+
+function openDiaryModal(editId) {
+  const isEdit = !!editId;
+  const d = isEdit ? appData.diaries.find(x => x.id === editId) : null;
+  const moods = ['😊','😌','😢','😤','🥳','😴','❤️','🔥','🌟','☕️','📖','🎵'];
+
+  setModal(isEdit?'编辑日记':'写日记', `
+    <div class="form-group">
+      <label>日期</label>
+      <input class="form-input" id="diary-date" type="date" value="${d?d.date:todayStr()}">
+    </div>
+    <div class="form-group">
+      <label>标题</label>
+      <input class="form-input" id="diary-title" value="${d?d.title:''}" placeholder="今天发生了什么？">
+    </div>
+    <div class="form-group">
+      <label>心情</label>
+      <div style="display:flex;gap:4px;flex-wrap:wrap" id="diary-mood-picker">
+        ${moods.map(m => `<button type="button" class="mood-btn${d&&d.mood===m?' selected':''}" onclick="selectMood('${m}')" style="font-size:24px;width:40px;height:40px;border:none;border-radius:8px;background:transparent;cursor:pointer;transition:0.2s;${d&&d.mood===m?'background:var(--primary-bg);':''}">${m}</button>`).join('')}
+      </div>
+    </div>
+    <div class="form-group">
+      <label>内容</label>
+      <textarea class="form-textarea" id="diary-content" style="min-height:160px" placeholder="记录你的想法...">${d?d.content:''}</textarea>
+    </div>
+    <div class="form-group">
+      <label>标签（逗号分隔）</label>
+      <input class="form-input" id="diary-tags" value="${d&&d.tags?d.tags.join(','):''}" placeholder="例如：生活,工作,旅行">
+    </div>
+  `, ()=>{
+    const title = document.getElementById('diary-title').value.trim()||'无题';
+    const date = document.getElementById('diary-date').value;
+    const content = document.getElementById('diary-content').value.trim();
+    if (!content) { showToast('请输入日记内容','error'); return; }
+    const tags = document.getElementById('diary-tags').value.trim().split(/[,，]/).map(t=>t.trim()).filter(Boolean);
+    const moodEl = document.querySelector('#diary-mood-picker .selected');
+    const mood = moodEl ? moodEl.textContent : '😊';
+
+    if (isEdit) {
+      Object.assign(d, { title, date, content, mood, tags });
+      saveData(); showToast('日记已更新');
+    } else {
+      appData.diaries.push({ id:genId(), title, date, content, mood, tags, createdAt:new Date().toISOString() });
+      saveData(); showToast('📝 日记已保存');
+    }
+    closeModal(); renderPage('diary');
+  }, isEdit ? [
+    { text: '🗑 删除', class: 'btn-danger', action: ()=>{
+      if (!confirm('确定删除这篇日记吗？')) return;
+      appData.diaries = appData.diaries.filter(x => x.id !== editId);
+      saveData(); showToast('日记已删除');
+      closeModal(); renderPage('diary');
+    }}
+  ] : []);
+
+  openModal();
+  if (!d) {
+    setTimeout(() => selectMood('😊'), 50);
+  }
+}
+
+function selectMood(mood) {
+  document.querySelectorAll('.mood-btn').forEach(b => {
+    b.style.background = b.textContent === mood ? 'var(--primary-bg)' : 'transparent';
+    b.classList.toggle('selected', b.textContent === mood);
+  });
+}
+
+function viewDiaryDetail(id) {
+  const d = appData.diaries.find(x => x.id === id);
+  if (!d) return;
+  setModal('日记', `
+    <div class="diary-full">
+      <div class="full-title">${d.mood||''} ${d.title||'无题'}</div>
+      <div class="full-meta"><span>📅 ${formatDate(d.date)}</span><span>🕐 ${friendlyTime(d.createdAt)}</span></div>
+      <div class="full-content">${d.content}</div>
+      ${d.tags&&d.tags.length ? `<div class="full-tags">${d.tags.map(t=>`<span>${t}</span>`).join('')}</div>` : ''}
+    </div>
+  `, null, [
+    { text:'✎ 编辑', class:'btn-secondary', action:()=>{ closeModal(); openDiaryModal(id); }},
+    { text:'🗑 删除', class:'btn-danger', action:()=>{
+      if (!confirm('确定删除？')) return;
+      appData.diaries = appData.diaries.filter(x => x.id !== id);
+      saveData(); showToast('日记已删除');
+      closeModal(); renderPage('diary');
+    }}
+  ]);
+  openModal();
+}
+
+// ============================================================
+//  DAILY TODO
+// ============================================================
+function getTodoForDate(dateStr) {
+  let todo = appData.todos.find(t => t.date === dateStr);
+  if (!todo) {
+    todo = { id: genId(), date: dateStr, items: [] };
+    appData.todos.push(todo);
+    saveData();
+  }
+  return todo;
+}
+
+function renderTodo() {
+  const today = todayStr();
+  let currentDate = today;
+  let currentTab = 'daily'; // 'daily' or 'review'
+
+  function render() {
+    if (currentTab === 'daily') renderDaily(currentDate);
+    else renderReview();
+
+    // Re-bind tab buttons
+    document.querySelectorAll('.todo-tab-btn').forEach(b => {
+      b.onclick = () => {
+        currentTab = b.dataset.tab;
+        render();
+      };
+    });
+  }
+
+  function renderDaily(dateStr) {
+    const d = new Date(dateStr + 'T00:00:00');
+    const wk = ['日','一','二','三','四','五','六'];
+    const label = `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 周${wk[d.getDay()]}`;
+    const isToday = dateStr === today;
+
+    const todo = getTodoForDate(dateStr);
+    const total = todo.items.length;
+    const done = todo.items.filter(i => i.done).length;
+    const pct = total > 0 ? Math.round(done/total*100) : 0;
+
+    let html = `
+      <div class="todo-tabs">
+        <button class="todo-tab-btn active" data-tab="daily">📋 每日清单</button>
+        <button class="todo-tab-btn" data-tab="review">📊 回顾</button>
+      </div>
+      <div class="todo-date-nav">
+        <button onclick="navigateTodoDate('${dateStr}', -1)">◀</button>
+        <span class="todo-date-label">${label}</span>
+        <button onclick="navigateTodoDate('${dateStr}', 1)" ${isToday ? 'style="opacity:0.3;pointer-events:none"' : ''}>▶</button>
+      </div>
+      <div class="todo-input-row">
+        <input id="todo-input" placeholder="输入要做的事，按回车添加..." onkeydown="if(event.key==='Enter')addTodoItem('${dateStr}')">
+        <button class="btn btn-primary" onclick="addTodoItem('${dateStr}')">添加</button>
+      </div>
+    `;
+
+    if (total > 0) {
+      html += `<div class="todo-stats"><span>${done}/${total} 已完成</span><span>${pct}%</span></div>`;
+    }
+
+    html += '<div class="todo-list">';
+    todo.items.forEach((item, idx) => {
+      html += `
+        <div class="todo-item${item.done?' done':''}" onclick="toggleTodoItem('${dateStr}', ${idx})">
+          <span class="todo-check">${item.done?'✓':''}</span>
+          <span class="todo-text">${item.text}</span>
+          <button class="todo-del" onclick="event.stopPropagation();deleteTodoItem('${dateStr}', ${idx})">✕</button>
+        </div>
+      `;
+    });
+    html += '</div>';
+
+    if (total === 0) {
+      html += `<div class="empty-state" style="padding:30px 10px"><div class="empty-icon">📋</div><div class="empty-text" style="font-size:13px">今天还没有任务</div><div class="empty-hint" style="font-size:12px">在上面输入想做的事吧</div></div>`;
+    }
+
+    document.getElementById('page-todo').innerHTML = html;
+    document.getElementById('todo-input')?.focus();
+  }
+
+  function renderReview() {
+    const now = new Date();
+    let period = 'week';
+    let offset = 0;
+
+    function getPeriodLabel() {
+      const d = new Date(now);
+      if (period === 'week') {
+        d.setDate(d.getDate() + offset * 7);
+        const weekStart = new Date(d);
+        weekStart.setDate(d.getDate() - d.getDay());
+        const weekEnd = new Date(weekStart);
+        weekEnd.setDate(weekStart.getDate() + 6);
+        return `${weekStart.getMonth()+1}月${weekStart.getDate()}日 - ${weekEnd.getMonth()+1}月${weekEnd.getDate()}日`;
+      } else if (period === 'month') {
+        d.setMonth(d.getMonth() + offset);
+        return `${d.getFullYear()}年${d.getMonth()+1}月`;
+      } else {
+        d.setFullYear(d.getFullYear() + offset);
+        return `${d.getFullYear()}年`;
+      }
+    }
+
+    function renderReviewInner() {
+      const now2 = new Date();
+      let startDate, endDate;
+      const daysInPeriod = [];
+
+      if (period === 'week') {
+        const d = new Date(now2);
+        d.setDate(d.getDate() + offset * 7);
+        const ws = new Date(d);
+        ws.setDate(d.getDate() - d.getDay());
+        for (let i = 0; i < 7; i++) {
+          const day = new Date(ws);
+          day.setDate(ws.getDate() + i);
+          daysInPeriod.push(day);
+        }
+      } else if (period === 'month') {
+        const d = new Date(now2);
+        d.setMonth(d.getMonth() + offset);
+        const daysInMonth = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
+        for (let i = 1; i <= daysInMonth; i++) {
+          daysInPeriod.push(new Date(d.getFullYear(), d.getMonth(), i));
+        }
+      } else {
+        const d = new Date(now2);
+        d.setFullYear(d.getFullYear() + offset);
+        for (let m = 0; m < 12; m++) {
+          const daysInMonth = new Date(d.getFullYear(), m+1, 0).getDate();
+          for (let i = 1; i <= daysInMonth; i++) {
+            daysInPeriod.push(new Date(d.getFullYear(), m, i));
+          }
+        }
+        // For year view, group by month to keep it manageable
+        // Actually, let's do it differently - group by month
+        let rHtml = `<div class="todo-tabs">
+          <button class="todo-tab-btn" data-tab="daily">📋 每日清单</button>
+          <button class="todo-tab-btn active" data-tab="review">📊 回顾</button>
+        </div>
+        <div class="review-period">
+          <select onchange="periodType=this.value;renderReviewInner()" id="review-period-select">
+            <option value="week" ${period==='week'?'selected':''}>周</option>
+            <option value="month" ${period==='month'?'selected':''}>月</option>
+            <option value="year" ${period==='year'?'selected':''}>年</option>
+          </select>
+          <div class="review-nav">
+            <button onclick="offset--;renderReviewInner()">◀</button>
+            <span class="review-label">${getPeriodLabel()}</span>
+            <button onclick="offset++;renderReviewInner()">▶</button>
+          </div>
+        </div>`;
+
+        // Group by month for year view
+        let totalTodos = 0, totalTodoDone = 0, totalHabitDone = 0;
+        for (let m = 0; m < 12; m++) {
+          const monthDays = daysInPeriod.filter(d => d.getMonth() === m);
+          if (monthDays.length === 0) continue;
+          const mLabel = `${monthDays[0].getFullYear()}年${m+1}月`;
+          let mTodos = 0, mTodoDone = 0, mHabitDone = 0;
+
+          monthDays.forEach(day => {
+            const ds = day.getFullYear()+'-'+String(day.getMonth()+1).padStart(2,'0')+'-'+String(day.getDate()).padStart(2,'0');
+            const todo = appData.todos.find(t => t.date === ds);
+            if (todo) { mTodos += todo.items.length; mTodoDone += todo.items.filter(i=>i.done).length; }
+            appData.habits.forEach(h => { if (h.logs && h.logs[ds]) mHabitDone++; });
+          });
+
+          totalTodos += mTodos; totalTodoDone += mTodoDone; totalHabitDone += mHabitDone;
+          rHtml += `<div class="review-day">
+            <div class="rd-header">
+              <span class="rd-date">${mLabel}</span>
+              <span class="rd-count">✅${mHabitDone}个习惯 📋${mTodoDone}/${mTodos}任务</span>
+            </div>
+          </div>`;
+        }
+
+        rHtml += `<div class="card" style="margin-top:12px;padding:14px">
+          <div style="display:flex;justify-content:space-around;text-align:center">
+            <div><div style="font-size:20px;font-weight:700;color:var(--primary)">${totalHabitDone}</div><div style="font-size:11px;color:var(--text-light)">习惯完成</div></div>
+            <div><div style="font-size:20px;font-weight:700;color:var(--success)">${totalTodoDone}/${totalTodos}</div><div style="font-size:11px;color:var(--text-light)">任务完成</div></div>
+            <div><div style="font-size:20px;font-weight:700">${totalHabitDone+totalTodoDone}</div><div style="font-size:11px;color:var(--text-light)">总计完成</div></div>
+          </div>
+        </div>`;
+
+        document.getElementById('page-todo').innerHTML = rHtml;
+        return;
+      }
+
+      // Build review for week/month
+      let totalTodos = 0, totalTodoDone = 0, totalHabitDone = 0;
+      let rHtml = `<div class="todo-tabs">
+        <button class="todo-tab-btn" data-tab="daily">📋 每日清单</button>
+        <button class="todo-tab-btn active" data-tab="review">📊 回顾</button>
+      </div>
+      <div class="review-period">
+        <select id="review-period-select" onchange="period=this.value;offset=0;renderReviewInner()">
+          <option value="week" ${period==='week'?'selected':''}>周</option>
+          <option value="month" ${period==='month'?'selected':''}>月</option>
+          <option value="year" ${period==='year'?'selected':''}>年</option>
+        </select>
+        <div class="review-nav">
+          <button onclick="offset--;renderReviewInner()">◀</button>
+          <span class="review-label">${getPeriodLabel()}</span>
+          <button onclick="offset++;renderReviewInner()">▶</button>
+        </div>
+      </div>
+      <div class="review-grid">`;
+
+      const wk2 = ['日','一','二','三','四','五','六'];
+      daysInPeriod.forEach(day => {
+        const ds = day.getFullYear()+'-'+String(day.getMonth()+1).padStart(2,'0')+'-'+String(day.getDate()).padStart(2,'0');
+        const todo = appData.todos.find(t => t.date === ds);
+        const tItems = todo ? todo.items : [];
+        const tDone = tItems.filter(i => i.done).length;
+        const habitsDone = [];
+        appData.habits.forEach(h => { if (h.logs && h.logs[ds]) habitsDone.push(h); });
+
+        totalTodos += tItems.length;
+        totalTodoDone += tDone;
+        totalHabitDone += habitsDone.length;
+
+        const isToday2 = ds === todayStr();
+        rHtml += `<div class="review-day" style="${isToday2?'border:2px solid var(--primary-light)':''}">
+          <div class="rd-header">
+            <span class="rd-date">${day.getMonth()+1}月${day.getDate()}日 周${wk2[day.getDay()]}</span>
+            <span class="rd-count">${isToday2?'今天 · ':''}✅${habitsDone.length} 📋${tDone}/${tItems.length}</span>
+          </div>`;
+
+        if (habitsDone.length > 0 || tItems.length > 0) {
+          rHtml += '<div class="rd-items">';
+          habitsDone.forEach(h => {
+            const isCustom = h.icon && h.icon.startsWith('data:');
+            rHtml += `<div class="rd-item"><span class="rd-dot habit"></span>${isCustom?'🔄':(h.icon||'✅')} ${h.name}</div>`;
+          });
+          tItems.forEach(item => {
+            rHtml += `<div class="rd-item${item.done?' rd-done':''}"><span class="rd-dot todo"></span>${item.done?'✓ ':''}${item.text}</div>`;
+          });
+          rHtml += '</div>';
+        }
+
+        rHtml += '</div>';
+      });
+
+      rHtml += '</div>';
+
+      // Summary card
+      rHtml += `<div class="card" style="margin-top:14px;padding:14px">
+        <div style="display:flex;justify-content:space-around;text-align:center">
+          <div><div style="font-size:20px;font-weight:700;color:var(--primary)">${totalHabitDone}</div><div style="font-size:11px;color:var(--text-light)">习惯完成</div></div>
+          <div><div style="font-size:20px;font-weight:700;color:var(--success)">${totalTodoDone}/${totalTodos}</div><div style="font-size:11px;color:var(--text-light)">任务完成</div></div>
+          <div><div style="font-size:20px;font-weight:700">${totalHabitDone+totalTodoDone}</div><div style="font-size:11px;color:var(--text-light)">总计完成</div></div>
+        </div>
+      </div>`;
+
+      document.getElementById('page-todo').innerHTML = rHtml;
+    }
+
+    // Initial render
+    // Define the helper functions on window so onclick can access them
+    window.period = period;
+    window.offset = offset;
+    window.renderReviewInner = renderReviewInner;
+    renderReviewInner();
+  }
+
+  render();
+}
+
+// Todo item helpers (global for onclick access)
+function addTodoItem(dateStr) {
+  const input = document.getElementById('todo-input');
+  const text = input?.value.trim();
+  if (!text) return;
+  const todo = getTodoForDate(dateStr);
+  todo.items.push({ id: genId(), text, done: false });
+  saveData();
+  input.value = '';
+  renderTodo();
+  // Re-focus input
+  setTimeout(() => document.getElementById('todo-input')?.focus(), 50);
+}
+
+function toggleTodoItem(dateStr, idx) {
+  const todo = appData.todos.find(t => t.date === dateStr);
+  if (!todo || !todo.items[idx]) return;
+  todo.items[idx].done = !todo.items[idx].done;
+  saveData();
+  // Re-render the todo page
+  const active = document.querySelector('.page.active');
+  if (active && active.id === 'page-todo') renderTodo();
+}
+
+function deleteTodoItem(dateStr, idx) {
+  const todo = appData.todos.find(t => t.date === dateStr);
+  if (!todo || !todo.items[idx]) return;
+  todo.items.splice(idx, 1);
+  // Clean up empty todos
+  if (todo.items.length === 0) {
+    appData.todos = appData.todos.filter(t => t.date !== dateStr);
+  }
+  saveData();
+  renderTodo();
+}
+
+function navigateTodoDate(dateStr, dir) {
+  const d = new Date(dateStr + 'T00:00:00');
+  d.setDate(d.getDate() + dir);
+  const nd = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  // Set currentDate
+  window.currentDate = nd;
+  renderTodo();
+}
+
+// ============================================================
+//  MODAL
+// ============================================================
+let modalConfirmCallback = null;
+
+function setModal(title, bodyHtml, confirmCallback, extraBtns) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = bodyHtml;
+  modalConfirmCallback = confirmCallback;
+  const footer = document.getElementById('modal-footer');
+  footer.innerHTML = '<button class="btn btn-secondary" onclick="closeModal()">取消</button>';
+  if (confirmCallback) {
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-primary';
+    btn.textContent = '确认';
+    btn.onclick = confirmCallback;
+    footer.appendChild(btn);
+  }
+  (extraBtns||[]).forEach(b => {
+    const btn = document.createElement('button');
+    btn.className = b.class||'btn';
+    btn.textContent = b.text;
+    btn.onclick = b.action;
+    footer.appendChild(btn);
+  });
+}
+
+function openModal() { document.getElementById('modal-overlay').classList.add('open'); }
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  modalConfirmCallback = null;
+}
+
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// ============================================================
+//  DATA MANAGEMENT (Export / Import)
+// ============================================================
+function openDataModal() {
+  const now = new Date();
+  const defaultName = `迹忆备份_${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
+
+  setModal('数据管理', `
+    <div style="margin-bottom:16px">
+      <p style="font-size:14px;color:var(--text-secondary);margin-bottom:16px">数据全部存储在浏览器本地，你可以导出备份或从备份恢复。</p>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <button class="btn btn-primary" onclick="exportData()" style="width:100%;justify-content:center;padding:12px">
+          📤 导出数据（下载 JSON 文件）
+        </button>
+        <p style="font-size:12px;color:var(--text-light);margin-top:-6px">导出一个 .json 文件，可发送给其他设备</p>
+        <button class="btn btn-secondary" onclick="document.getElementById('import-input').click()" style="width:100%;justify-content:center;padding:12px">
+          📥 导入数据（从 JSON 文件恢复）
+        </button>
+        <input type="file" id="import-input" accept=".json" style="display:none" onchange="importData(event)">
+        <p style="font-size:12px;color:var(--text-light);margin-top:-6px">导入会<strong style="color:var(--danger)">覆盖</strong>当前所有数据，请先导出备份</p>
+      </div>
+    </div>
+  `, null, []);
+  openModal();
+}
+
+function exportData() {
+  const now = new Date();
+  const name = `迹忆备份_${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
+  const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${name}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('✅ 数据导出成功');
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      // validate basic structure
+      if (!data || typeof data !== 'object') throw new Error('格式无效');
+
+      // Merge with current data structure
+      appData.habits = Array.isArray(data.habits) ? data.habits : [];
+      appData.assets = Array.isArray(data.assets) ? data.assets : [];
+      appData.diaries = Array.isArray(data.diaries) ? data.diaries : [];
+      appData.dates = Array.isArray(data.dates) ? data.dates : [];
+      appData.todos = Array.isArray(data.todos) ? data.todos : [];
+      appData.customIcons = Array.isArray(data.customIcons) ? data.customIcons : [];
+
+      // migrate assets without purchaseDate
+      appData.assets.forEach(a => { if (!a.purchaseDate) a.purchaseDate = ''; });
+
+      saveData();
+      closeModal();
+      showToast('✅ 数据导入成功！');
+      // Re-render current page
+      const active = document.querySelector('.page.active');
+      if (active) renderPage(active.id.replace('page-',''));
+    } catch(err) {
+      showToast('❌ 导入失败：文件格式不正确', 'error');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ============================================================
+//  PWA - Service Worker Registration
+// ============================================================
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').then(() => {
+      console.log('📱 PWA service worker ready');
+    }).catch(() => {
+      // silent fail - offline mode optional
+    });
+  });
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+loadData();
+updateBadges();
+navigateTo('dashboard');
+console.log('🐾 迹忆 v2.0 - 本地生活管理工具');
+console.log('📁 数据全部存储在浏览器 localStorage');
+</script>
+</body>
+</html>
