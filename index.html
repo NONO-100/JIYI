@@ -2642,6 +2642,10 @@ function openDataModal() {
     <div style="margin-bottom:16px">
       <p style="font-size:14px;color:var(--text-secondary);margin-bottom:16px">数据全部存储在浏览器本地，你可以导出备份或从备份恢复。</p>
       <div style="display:flex;flex-direction:column;gap:10px">
+        <button class="btn btn-primary" onclick="installApp()" style="width:100%;justify-content:center;padding:12px">
+          📱 安装到桌面（APP模式）
+        </button>
+        <p style="font-size:12px;color:var(--text-light);margin-top:-6px">安装后桌面出现图标，打开无地址栏</p>
         <button class="btn btn-primary" onclick="exportData()" style="width:100%;justify-content:center;padding:12px">
           📤 导出数据（下载 JSON 文件）
         </button>
@@ -2717,6 +2721,24 @@ if ('serviceWorker' in navigator) {
     }).catch(() => {
       // silent fail - offline mode optional
     });
+  });
+}
+
+// PWA Install Prompt
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+});
+function installApp() {
+  if (!deferredInstallPrompt) {
+    showToast('已安装或浏览器不支持', 'info');
+    return;
+  }
+  deferredInstallPrompt.prompt();
+  deferredInstallPrompt.userChoice.then(result => {
+    if (result.outcome === 'accepted') showToast('✅ 已安装到桌面');
+    deferredInstallPrompt = null;
   });
 }
 
